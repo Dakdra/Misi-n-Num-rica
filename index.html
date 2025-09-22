@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Misión Numérica: Exploradores de la Galaxia</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #0c1445;
+            background-image:
+                radial-gradient(white, rgba(255,255,255,.2) 2px, transparent 40px),
+                radial-gradient(white, rgba(255,255,255,.15) 1px, transparent 30px),
+                radial-gradient(white, rgba(255,255,255,.1) 2px, transparent 40px),
+                radial-gradient(rgba(255,255,255,.4), rgba(255,255,255,.1) 2px, transparent 30px);
+            background-size: 550px 550px, 350px 350px, 250px 250px, 150px 150px;
+            background-position: 0 0, 40px 60px, 130px 270px, 70px 100px;
+        }
+        .orbitron {
+            font-family: 'Orbitron', sans-serif;
+        }
+        #probe {
+            cursor: grab;
+            transition: transform 0.2s ease-out, box-shadow 0.2s ease;
+        }
+        #probe:active {
+            cursor: grabbing;
+            transform: scale(1.2) translateY(-10px);
+            box-shadow: 0 0 25px rgba(13, 225, 255, 0.7);
+        }
+        .number-line-container {
+            touch-action: none; /* Prevents scrolling on touch devices while dragging */
+        }
+        #feedback-modal {
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+        .modal-enter {
+            opacity: 0;
+            transform: scale(0.9);
+        }
+        .modal-exit {
+            opacity: 0;
+            transform: scale(0.9);
+        }
+        #main-container {
+            transition: box-shadow 0.3s ease, border-color 0.3s ease;
+        }
+        @keyframes shake {
+            10%, 90% { transform: translateX(-1px); }
+            20%, 80% { transform: translateX(2px); }
+            30%, 50%, 70% { transform: translateX(-4px); }
+            40%, 60% { transform: translateX(4px); }
+        }
+        .shake-effect {
+            animation: shake 0.82s cubic-bezier(.36,.07,.19,.97) both;
+        }
+    </style>
+</head>
+<body class="text-white overflow-hidden min-h-screen flex flex-col items-center justify-center p-4">
+
+    <!-- Container principal de la aplicación -->
+    <div id="main-container" class="w-full max-w-4xl mx-auto bg-slate-900/50 backdrop-blur-sm rounded-2xl shadow-2xl shadow-cyan-500/10 p-6 md:p-8 border border-cyan-400/20">
+
+        <!-- Encabezado -->
+        <header class="text-center mb-6">
+            <h1 class="orbitron text-3xl md:text-5xl font-bold text-cyan-300 tracking-widest">MISIÓN NUMÉRICA</h1>
+            <p class="text-lg md:text-xl text-slate-300 mt-1">Exploradores de la Galaxia</p>
+            <p class="text-sm text-cyan-200 mt-2">Profesor Daniel Chablé</p>
+        </header>
+
+        <!-- Panel de Control de la Misión -->
+        <div class="bg-slate-800/60 rounded-lg p-4 mb-8 flex flex-col md:flex-row items-center justify-around gap-4 border border-slate-700">
+            <div class="text-center">
+                <p class="text-sm uppercase text-cyan-400 tracking-wider">Coordenada Objetivo</p>
+                <p id="target-number" class="orbitron text-4xl font-bold text-yellow-300">3/4</p>
+            </div>
+            <button id="new-mission-btn" class="w-full md:w-auto bg-cyan-500 hover:bg-cyan-400 text-slate-900 font-bold py-3 px-6 rounded-lg transition-transform transform hover:scale-105 shadow-lg shadow-cyan-500/20">
+                NUEVA MISIÓN
+            </button>
+            <div class="text-center">
+                <p class="text-sm uppercase text-cyan-400 tracking-wider">Misiones Exitosas</p>
+                <p id="score" class="orbitron text-4xl font-bold">0</p>
+            </div>
+        </div>
+
+        <!-- Área de la Recta Numérica (Ruta de Navegación) -->
+        <div class="w-full h-40 md:h-48 flex items-center justify-center number-line-container">
+            <div id="number-line-wrapper" class="w-full relative">
+                <!-- La sonda espacial (elemento arrastrable) -->
+                <div id="probe" class="absolute -top-12 -ml-6 w-12 h-12 flex items-center justify-center z-20">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-12 h-12 text-yellow-300 drop-shadow-[0_0_8px_rgba(252,211,77,0.7)] transform -rotate-45">
+                        <path d="M14.625 2.25a.75.75 0 01.75.75v14.5a.75.75 0 01-1.5 0V3a.75.75 0 01.75-.75z" />
+                        <path fill-rule="evenodd" d="M22.5 12c0-5.08-3.64-9.33-8.48-10.252a.75.75 0 00-.52.002A10.45 10.45 0 0012 1.5a10.45 10.45 0 00-1.5.002.75.75 0 00-.52-.002C5.14 2.67 1.5 6.92 1.5 12c0 5.08 3.64 9.33 8.48 10.252a.75.75 0 00.52.002 10.45 10.45 0 001.5.002 10.45 10.45 0 001.5-.002.75.75 0 00.52-.002C18.86 21.33 22.5 17.08 22.5 12zM15 9.75a3 3 0 11-6 0 3 3 0 016 0z" clip-rule="evenodd" />
+                    </svg>
+                </div>
+                
+                <!-- La línea y sus marcadores -->
+                <div id="number-line" class="h-2 bg-cyan-400/50 rounded-full"></div>
+                <div id="subticks-container" class="absolute top-0 left-0 w-full h-full z-0"></div>
+                <div id="ticks-container" class="absolute top-0 left-0 w-full h-full flex justify-between z-10">
+                    <!-- Los marcadores se generarán con JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal de Retroalimentación -->
+    <div id="feedback-modal" class="modal-enter fixed inset-0 bg-black/60 flex items-center justify-center p-4 z-50 hidden">
+        <div id="modal-content" class="text-center bg-slate-800 rounded-2xl p-8 shadow-2xl border border-slate-600 max-w-sm">
+            <h2 id="feedback-title" class="orbitron text-3xl font-bold mb-2"></h2>
+            <p id="feedback-message" class="text-lg text-slate-300"></p>
+        </div>
+    </div>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Elementos del DOM
+            const mainContainer = document.getElementById('main-container');
+            const probe = document.getElementById('probe');
+            const numberLineWrapper = document.getElementById('number-line-wrapper');
+            const numberLine = document.getElementById('number-line');
+            const ticksContainer = document.getElementById('ticks-container');
+            const subticksContainer = document.getElementById('subticks-container');
+            const targetNumberEl = document.getElementById('target-number');
+            const newMissionBtn = document.getElementById('new-mission-btn');
+            const scoreEl = document.getElementById('score');
+            const feedbackModal = document.getElementById('feedback-modal');
+            const modalContent = document.getElementById('modal-content');
+            const feedbackTitle = document.getElementById('feedback-title');
+            const feedbackMessage = document.getElementById('feedback-message');
+
+            // Estado del juego
+            let isDragging = false;
+            let currentTargetValue = 0;
+            let currentDenominator = null;
+            let score = 0;
+            const lineRange = { min: 0, max: 2 }; // Rango inicial, se ajustará dinámicamente
+            const tolerance = 0.08; 
+
+            // --- Funciones del Juego ---
+
+            function startNewMission() {
+                currentDenominator = null;
+                // Genera un número aleatorio entre 0.1 y 4.9 para usar como base
+                const baseValue = Math.random() * 4.8 + 0.1;
+
+                if (Math.random() > 0.4) {
+                    // Generar una fracción
+                    const denominator = Math.floor(Math.random() * 10) + 2; // Denominador entre 2 y 11
+                    let numerator = Math.round(baseValue * denominator);
+                    if (numerator === 0) numerator = 1; // Evitar la fracción 0
+                    
+                    targetNumberEl.innerHTML = `${numerator}/${denominator}`;
+                    currentTargetValue = numerator / denominator;
+                    currentDenominator = denominator;
+                } else {
+                    // Generar un decimal
+                    const decimal = baseValue.toFixed(1); // CORREGIDO: de 2 a 1 para mostrar solo décimos
+                    targetNumberEl.textContent = decimal;
+                    currentTargetValue = parseFloat(decimal);
+                }
+
+                // *** MEJORA: Ajustar el rango de la recta numérica dinámicamente ***
+                lineRange.min = Math.floor(currentTargetValue);
+                lineRange.max = lineRange.min + 2; // Mostrar siempre un rango de 2 unidades para dar contexto
+
+                drawNumberLine();
+                resetProbePosition();
+            }
+            
+            function drawNumberLine() {
+                ticksContainer.innerHTML = '';
+                subticksContainer.innerHTML = '';
+                
+                // Dibuja las marcas de los números enteros
+                for (let i = lineRange.min; i <= lineRange.max; i++) {
+                    const tickWrapper = document.createElement('div');
+                    tickWrapper.className = 'flex flex-col items-center';
+                    
+                    const tick = document.createElement('div');
+                    tick.className = 'w-1 h-4 bg-cyan-300 rounded-full';
+                    
+                    const label = document.createElement('div');
+                    label.className = 'mt-2 text-sm md:text-base';
+                    label.textContent = i;
+                    
+                    tickWrapper.appendChild(tick);
+                    tickWrapper.appendChild(label);
+                    
+                    ticksContainer.appendChild(tickWrapper);
+                }
+
+                // *** MEJORA: Dibuja las subdivisiones si es una fracción ***
+                if (currentDenominator && currentDenominator <= 12) { // Limitar para no saturar la vista
+                    for (let i = lineRange.min; i < lineRange.max; i++) {
+                        for (let j = 1; j < currentDenominator; j++) {
+                            const value = i + j / currentDenominator;
+                            const percentage = valueToPercentage(value);
+
+                            const subTick = document.createElement('div');
+                            subTick.className = 'absolute top-0 w-0.5 h-2.5 bg-cyan-300/50 rounded-full';
+                            subTick.style.left = `${percentage}%`;
+                            subticksContainer.appendChild(subTick);
+                        }
+                    }
+                } else if (!currentDenominator) { // *** NUEVA MEJORA: Dibuja las subdivisiones para decimales (décimas) ***
+                     for (let i = lineRange.min; i < lineRange.max; i++) {
+                        for (let j = 1; j < 10; j++) {
+                            const value = i + j / 10;
+                            const percentage = valueToPercentage(value);
+
+                            const subTick = document.createElement('div');
+                            subTick.className = 'absolute top-0 w-0.5 h-2.5 bg-cyan-300/50 rounded-full';
+                            subTick.style.left = `${percentage}%`;
+                            subticksContainer.appendChild(subTick);
+                        }
+                    }
+                }
+            }
+
+            function showFeedback(isCorrect) {
+                if (isCorrect) {
+                    feedbackTitle.textContent = '¡Aterrizaje Exitoso!';
+                    feedbackTitle.className = 'orbitron text-3xl font-bold mb-2 text-green-400';
+                    feedbackMessage.textContent = 'Coordenada asegurada. ¡Buen trabajo, explorador!';
+                } else {
+                    feedbackTitle.textContent = '¡Ruta Incorrecta!';
+                    feedbackTitle.className = 'orbitron text-3xl font-bold mb-2 text-red-400';
+                    feedbackMessage.textContent = 'La sonda se desvió. ¡Observa la posición correcta!';
+                }
+                feedbackModal.classList.remove('hidden');
+                setTimeout(() => modalContent.classList.remove('modal-enter'), 10);
+
+                setTimeout(() => {
+                    modalContent.classList.add('modal-exit');
+                    setTimeout(() => {
+                        feedbackModal.classList.add('hidden');
+                        modalContent.classList.remove('modal-exit');
+                        modalContent.classList.add('modal-enter');
+                    }, 300);
+                }, 2400);
+            }
+
+            function resetProbePosition() {
+                probe.style.left = valueToPercentage(lineRange.min) + '%';
+            }
+
+            function pixelToValue(pixelX) {
+                const rect = numberLine.getBoundingClientRect();
+                const percentage = Math.max(0, Math.min(1, pixelX / rect.width));
+                return percentage * (lineRange.max - lineRange.min) + lineRange.min;
+            }
+
+            function valueToPercentage(value) {
+                return (value - lineRange.min) / (lineRange.max - lineRange.min) * 100;
+            }
+
+            function checkAnswer() {
+                const rect = numberLine.getBoundingClientRect();
+                const probeRect = probe.getBoundingClientRect();
+                const probeCenterX = (probeRect.left - rect.left) + (probeRect.width / 2);
+                
+                const placedValue = pixelToValue(probeCenterX);
+
+                if (Math.abs(placedValue - currentTargetValue) <= tolerance) {
+                    score++;
+                    scoreEl.textContent = score;
+                    // *** NUEVA MEJORA: Efecto de éxito ***
+                    mainContainer.classList.add('border-green-400', 'shadow-green-500/40');
+                    probe.style.transition = 'left 0.3s ease';
+                    probe.style.left = `${valueToPercentage(currentTargetValue)}%`;
+                    showFeedback(true);
+                    setTimeout(() => {
+                        probe.style.transition = '';
+                        mainContainer.classList.remove('border-green-400', 'shadow-green-500/40');
+                        startNewMission();
+                    }, 2500);
+                } else {
+                    showFeedback(false);
+                    // *** NUEVA MEJORA: Efecto de error ***
+                    mainContainer.classList.add('border-red-500', 'shadow-red-500/40', 'shake-effect');
+                    // *** MEJORA: Mostrar un marcador en la respuesta correcta ***
+                    const correctMarker = document.createElement('div');
+                    correctMarker.className = 'absolute top-1/2 -translate-y-1/2 w-2 h-8 bg-green-500 rounded-full shadow-[0_0_10px_#22c55e] z-30 animate-ping';
+                    correctMarker.style.left = `${valueToPercentage(currentTargetValue)}%`;
+                    numberLineWrapper.appendChild(correctMarker);
+
+                    // Devolver sonda al inicio con una animación
+                    probe.style.transition = 'left 0.5s ease';
+                    resetProbePosition();
+                    
+                    setTimeout(() => {
+                        probe.style.transition = '';
+                        mainContainer.classList.remove('border-red-500', 'shadow-red-500/40', 'shake-effect');
+                        if (correctMarker.parentElement) {
+                           numberLineWrapper.removeChild(correctMarker);
+                        }
+                        startNewMission(); // Iniciar nueva misión después de mostrar la corrección
+                    }, 2500);
+                }
+            }
+
+            function onDragStart(e) {
+                isDragging = true;
+                probe.style.transition = '';
+            }
+
+            function onDragMove(e) {
+                if (!isDragging) return;
+                e.preventDefault(); 
+                
+                const rect = numberLine.getBoundingClientRect();
+                const clientX = e.type.includes('touch') ? e.touches[0].clientX : e.clientX;
+                
+                let newX = clientX - rect.left;
+                const percentageX = newX / rect.width * 100;
+                
+                probe.style.left = `${Math.max(0, Math.min(100, percentageX))}%`;
+            }
+
+            function onDragEnd(e) {
+                if (!isDragging) return;
+                isDragging = false;
+                checkAnswer();
+            }
+
+            newMissionBtn.addEventListener('click', startNewMission);
+            probe.addEventListener('mousedown', onDragStart);
+            document.addEventListener('mousemove', onDragMove);
+            document.addEventListener('mouseup', onDragEnd);
+            probe.addEventListener('touchstart', onDragStart, { passive: true });
+            document.addEventListener('touchmove', onDragMove, { passive: false });
+            document.addEventListener('touchend', onDragEnd);
+
+            startNewMission();
+        });
+    </script>
+</body>
+</html>
